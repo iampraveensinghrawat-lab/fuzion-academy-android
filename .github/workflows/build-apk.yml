@@ -5,7 +5,7 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
-  workflow_dispatch: # Allows manual trigger from GitHub UI
+  workflow_dispatch:
 
 jobs:
   build:
@@ -21,9 +21,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '17'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+          cache: 'gradle'
 
       - name: Make Gradle executable
         run: chmod +x ./android/gradlew
@@ -31,7 +29,7 @@ jobs:
       - name: Build Debug APK with Gradle
         run: |
           cd android
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
@@ -43,7 +41,7 @@ jobs:
       - name: Build Release Bundle (AAB for Google Play Store)
         run: |
           cd android
-          ./gradlew bundleRelease --stacktrace || true
+          ./gradlew bundleRelease --no-daemon --stacktrace || true
 
       - name: Upload Release Bundle (if built)
         uses: actions/upload-artifact@v4
